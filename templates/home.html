@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Predict Student Performance</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        color: #333;
+        margin-bottom: 0.5rem;
+        text-align: center;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #555;
+        font-size: 0.9rem;
+      }
+
+      select,
+      input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+        font-family: inherit;
+      }
+
+      select:focus,
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn-submit {
+        width: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 1rem;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-submit:active {
+        transform: translateY(0);
+      }
+
+      .result {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .result h3 {
+        color: #667eea;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .result p {
+        color: #333;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 1rem;
+        text-align: center;
+        width: 100%;
+        color: #667eea;
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 1rem;
+        }
+        .container {
+          padding: 1.5rem;
+        }
+        h1 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📝 Student Performance Predictor</h1>
+      <div class="subtitle">Enter student details to predict math score</div>
+
+      <form action="{{ url_for('predict_datapoint') }}" method="post">
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option selected disabled value="">Select Gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Race / Ethnicity</label>
+          <select name="ethnicity" required>
+            <option selected disabled value="">Select Ethnicity</option>
+            <option value="group A">Group A</option>
+            <option value="group B">Group B</option>
+            <option value="group C">Group C</option>
+            <option value="group D">Group D</option>
+            <option value="group E">Group E</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Parental Level of Education</label>
+          <select name="parental_level_of_education" required>
+            <option selected disabled value="">Select Education Level</option>
+            <option value="associate's degree">Associate's Degree</option>
+            <option value="bachelor's degree">Bachelor's Degree</option>
+            <option value="high school">High School</option>
+            <option value="master's degree">Master's Degree</option>
+            <option value="some college">Some College</option>
+            <option value="some high school">Some High School</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Lunch Type</label>
+          <select name="lunch" required>
+            <option selected disabled value="">Select Lunch Type</option>
+            <option value="free/reduced">Free/Reduced</option>
+            <option value="standard">Standard</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Test Preparation Course</label>
+          <select name="test_preparation_course" required>
+            <option selected disabled value="">Select Course Status</option>
+            <option value="none">None</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Reading Score (0-100)</label>
+          <input
+            type="number"
+            name="reading_score"
+            placeholder="Enter reading score"
+            min="0"
+            max="100"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Writing Score (0-100)</label>
+          <input
+            type="number"
+            name="writing_score"
+            placeholder="Enter writing score"
+            min="0"
+            max="100"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-submit">🔮 Predict Math Score</button>
+      </form>
+
+      {% if results %}
+      <div class="result">
+        <h3>📊 Prediction Result</h3>
+        <p>Predicted Math Score: <strong>{{ results }}/100</strong></p>
+      </div>
+      {% endif %}
+
+      <a href="/" class="back-link">← Back to Home</a>
+    </div>
+  </body>
+</html>
