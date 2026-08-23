@@ -1,47 +1,57 @@
-from flask import Flask,request,render_template
-import numpy as np
-import pandas as pd
+from flask import Flask, render_template, request
 
-from sklearn.preprocessing import StandardScaler
-from src.pipeline.predict_pipeline import CustomData,PredictPipeline
+from src.pipeline.predict_pipeline import CustomData, PredictPipeline
 
-application=Flask(__name__)
+# Elastic Beanstalk looks for a module-level object literally named
+# "application", which is why the original code aliases it. Keeping both names
+# means gunicorn application:application and gunicorn application:app both work.
+application = Flask(__name__)
+app = application
 
-app=application
 
-## Route for a home page
-
-@app.route('/')
+@app.route("/")
 def index():
-    return render_template('index.html') 
+    return render_template("index.html")
 
-@app.route('/predictdata',methods=['GET','POST'])
+
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
+
+
+@app.route("/predictdata", methods=["GET", "POST"])
 def predict_datapoint():
-    if request.method=='GET':
-        return render_template('home.html')
-    else:
-        data=CustomData(
-            gender=request.form.get('gender'),
-            race_ethnicity=request.form.get('ethnicity'),
-            parental_level_of_education=request.form.get('parental_level_of_education'),
-            lunch=request.form.get('lunch'),
-            test_preparation_course=request.form.get('test_preparation_course'),
-            reading_score=float(request.form.get('writing_score')),
-            writing_score=float(request.form.get('reading_score'))
+    if request.method == "GET":
+        return render_template("home.html")
 
+    try:
+        data = CustomData(
+            gender=request.form.get("gender"),
+            race_ethnicity=request.form.get("ethnicity"),
+            parental_level_of_education=request.form.get(
+                "parental_level_of_education"
+            ),
+            lunch=request.form.get("lunch"),
+            test_preparation_course=request.form.get("test_preparation_course"),
+            # The original code assigned the writing_score field to
+            # reading_score and vice versa, silently swapping the two inputs
+            # before they reached the model. Now mapped straight through.
+            reading_score=float(request.form.get("reading_score")),
+            writing_score=float(request.form.get("writing_score")),
         )
-        pred_df=data.get_data_as_data_frame()
-        print(pred_df)
-        print("Before Prediction")
 
-        predict_pipeline=PredictPipeline()
-        print("Mid Prediction")
-        results=predict_pipeline.predict(pred_df)
-        print("after Prediction")
-        return render_template('home.html',results=results[0])
-    
+        prediction = PredictPipeline().predict(data.get_data_as_data_frame())
+        return render_template(
+            "home.html", results=round(float(prediction[0]), 2)
+        )
 
-if __name__=="__main__":
-    app.run(host="0.0.0.0")        
+    except Exception as exc:  # noqa: BLE001 - surface the reason in the UI
+        app.logger.exception("Prediction failed")
+        return render_template("home.html", error=str(exc)), 500
 
 
+if __name__ == "__main__":
+    import os
+
+    # Local dev only. In production gunicorn serves the app and binds the port.
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)

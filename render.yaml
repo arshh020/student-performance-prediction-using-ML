@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: student-performance-ml
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # 1 worker only: the free instance has 512 MB RAM and numpy + pandas +
+    # scikit-learn is roughly 300 MB resident. A second worker would OOM.
+    # Threads give concurrency without a second copy of the interpreter.
+    startCommand: gunicorn application:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      # scikit-learn 1.2.1 has no wheels for Python 3.12+, so it would try to
+      # compile from source and fail. 3.11 is the newest version with wheels.
+      - key: PYTHON_VERSION
+        value: 3.11.9

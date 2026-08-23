@@ -236,6 +236,13 @@
       </div>
       {% endif %}
 
+      {% if error %}
+      <div class="result" style="background: #fdecea">
+        <h3 style="color: #c0392b">⚠️ Prediction Failed</h3>
+        <p style="font-size: 0.9rem; font-weight: 500">{{ error }}</p>
+      </div>
+      {% endif %}
+
       <a href="/" class="back-link">← Back to Home</a>
     </div>
   </body>

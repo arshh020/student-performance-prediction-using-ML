@@ -1,10 +1,21 @@
-pandas
-numpy
-seaborn
-matplotlib
-scikit-learn
-catboost
-xgboost
-Flask
-gunicorn
-#-e .
+# RUNTIME dependencies only.
+#
+# Versions are pinned deliberately. Both pickles in artifacts/ carry
+# _sklearn_version = 1.2.1, so scikit-learn MUST be 1.2.1 or unpickling the
+# ColumnTransformer/OneHotEncoder will break or silently misbehave.
+#
+# numpy is held below 2.0 because model.pkl references numpy.core.multiarray,
+# a module path that numpy 2.x renamed. Installing numpy 2 breaks the load.
+#
+# catboost, xgboost, seaborn and matplotlib were removed: they are only needed
+# to TRAIN. The shipped model is a plain sklearn LinearRegression, so keeping
+# them would add hundreds of MB to the build for nothing.
+# See requirements-train.txt if you want to retrain locally.
+
+Flask==3.0.3
+gunicorn==22.0.0
+numpy==1.26.4
+pandas==2.0.3
+scipy==1.10.1
+scikit-learn==1.2.1
+dill==0.3.8
